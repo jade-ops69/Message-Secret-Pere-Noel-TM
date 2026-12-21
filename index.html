@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un message du Père Noël</title>
+<meta name="claude:search" content="Carte de voeux animée de Noël : une photo de Père Noël dont la bouche et la tête bougent au rythme d'un message enregistré, avec sous-titres. On appuie sur un bouton pour écouter. Aussi appelée photo parlante ou vidéo du Père Noël.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the photo's own warm colors blurred as backdrop, framed photo in gold, soft snow on top. */
+:root{
+  --wood:#1c0a0b;
+  --cream:#fff4e0;
+  --gold:#e8be6a;
+  --red:#b3202f;
+  --red-2:#d12a3b;
+  --font-display:"Mountains of Christmas","Georgia",serif;
+  --font-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--wood);color:var(--cream);font-family:var(--font-body);overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bg{position:fixed;inset:-40px;z-index:0;background:url(santa.jpg) center/cover no-repeat;filter:blur(26px) brightness(.5) saturate(1.25);transform:scale(1.1)}
+#vig{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(14,4,5,.7) 100%)}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 14px 16px;gap:12px;max-width:760px;margin:0 auto}
+h1{font-family:var(--font-display);font-size:clamp(26px,7.5vw,40px);margin:0;text-align:center;color:var(--gold);text-shadow:0 2px 10px rgba(0,0,0,.6);text-wrap:balance}
+#stage{flex:0 1 auto;min-height:0;width:100%}
+#photo{display:block;width:100%;height:auto;max-height:66vh;object-fit:contain;border-radius:18px;border:3px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 6px rgba(232,190,106,.16)}
+#sub-wrap{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center}
+#sub{margin:0;text-align:center;font-size:clamp(10px,2.6vw,12px);line-height:1.4;font-weight:700;color:var(--cream);background:rgba(30,10,12,.8);border:1px solid rgba(232,190,106,.4);border-radius:10px;padding:6px 10px;width:100%;text-wrap:balance;backdrop-filter:blur(6px)}
+#sub.action{font-style:italic;font-weight:500;color:var(--gold)}
+.btn{font:inherit;font-weight:800;font-size:18px;border:2px solid var(--gold);border-radius:999px;padding:14px 30px;background:linear-gradient(180deg,var(--red-2),var(--red));color:#fff;cursor:pointer;box-shadow:0 5px 0 #7d1520,0 10px 24px rgba(0,0,0,.45)}
+.btn:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+.btn:active{transform:translateY(2px);box-shadow:0 3px 0 #7d1520,0 6px 16px rgba(0,0,0,.45)}
+#intro{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;background:rgba(20,6,8,.62);backdrop-filter:blur(5px)}
+#intro h2{font-family:var(--font-display);font-size:clamp(32px,9.5vw,52px);margin:0;color:var(--cream);text-shadow:0 3px 14px rgba(0,0,0,.7);text-wrap:balance}
+#intro p{margin:0;max-width:30ch;font-size:18px;line-height:1.45;color:var(--cream);opacity:.95;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.hidden{display:none!important}
+#sub-wrap.off{display:none}
+
+
+h1{display:flex;align-items:center;gap:12px}
+h1::before,h1::after{content:"";flex:0 0 clamp(18px,8vw,44px);height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(232,190,106,0),var(--gold))}
+h1::after{transform:scaleX(-1)}
+@media (max-width:480px){h1::before,h1::after{display:none}}
+#photo{box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 6px rgba(232,190,106,.16),0 0 44px rgba(232,190,106,.2)}
+#player{width:100%;display:flex;flex-direction:column;align-items:center;gap:0;padding:5px 12px 7px;background:rgba(30,10,12,.66);border:1px solid rgba(232,190,106,.38);border-radius:14px;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#times{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;color:rgba(255,244,224,.82)}
+#seek{--p:0%;-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;background:transparent;cursor:pointer}
+#seek::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p),rgba(255,244,224,.22) var(--p))}
+#seek::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,244,224,.22)}
+#seek::-moz-range-progress{height:6px;border-radius:3px;background:var(--gold)}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--cream);border:3px solid var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--cream);border:3px solid var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#seek:focus-visible{outline:3px solid var(--cream);outline-offset:4px;border-radius:6px}
+#controls{display:flex;gap:12px;align-items:center;justify-content:center}
+.ic{width:30px;height:30px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(232,190,106,.55);background:rgba(255,244,224,.08);color:var(--cream);cursor:pointer}
+.ic svg{width:19px;height:19px;fill:currentColor}
+.ic.big{width:40px;height:40px;background:linear-gradient(180deg,var(--red-2),var(--red));border:2px solid var(--gold);box-shadow:0 2px 0 #7d1520,0 6px 12px rgba(0,0,0,.45)}
+.ic.big svg{width:22px;height:22px}
+.ic:focus-visible,.pill:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+.ic:active{transform:translateY(1px)}
+.pill{font:inherit;font-weight:700;font-size:10px;color:var(--cream);background:transparent;border:1px solid rgba(232,190,106,.55);border-radius:999px;padding:2px 10px;cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--gold);color:#3a1a0b;border-color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<div id="vig" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main id="app">
+  <h1>Un message du Père Noël</h1>
+  <div id="stage"><canvas id="photo" width="1402" height="1122" role="img" aria-label="Le Père Noël qui parle"></canvas></div>
+  <div id="sub-wrap" class="off"><p id="sub" aria-live="polite">Appuie sur le bouton pour écouter.</p></div>
+  <div id="player">
+    <div id="times"><span id="tcur">0:00</span><button id="cc" class="pill" type="button" aria-pressed="false">Sous-titres</button><span id="ttot">2:02</span></div>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position dans le message">
+    <div id="controls">
+      <button id="back" class="ic" type="button" aria-label="Reculer de 10 secondes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 5V1l-5 5 5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6h-2c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="12" y="16.4" font-size="7.4" font-weight="800" text-anchor="middle" fill="currentColor" font-family="Arial,sans-serif">10</text></svg></button>
+      <button id="pp" class="ic big" type="button" aria-label="Lecture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+      <button id="fwd" class="ic" type="button" aria-label="Avancer de 10 secondes"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(24,0) scale(-1,1)"><path d="M11.99 5V1l-5 5 5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6h-2c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></g><text x="12" y="16.4" font-size="7.4" font-weight="800" text-anchor="middle" fill="currentColor" font-family="Arial,sans-serif">10</text></svg></button>
+    </div>
+  </div>
+
+  <div id="intro">
+    <h2>Psstt, quelqu'un a un message pour toi…</h2>
+    <p>Monte le son, puis appuie sur le bouton.</p>
+    <button id="start" class="btn" type="button">Écouter le message</button>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var sub = $("sub"), intro = $("intro");
+  var cv = $("photo"), ctx = cv.getContext("2d");
+  var W = 1402, H = 1122, SX = 0;           /* photo entière */
+  var MX = 708, MY = 513;                   /* bouche : coin de la lèvre supérieure */
+  var EYES = [[629,347],[785,345]];
+
+  /* Texte et minutage calés sur l'enregistrement : s = seconde de début de la phrase */
+  var DATA = {"dur":121.808938,"seg":[{"t":"Ho, ho, ho… *tousse* *se racle la gorge*","m":"sick","s":0.0},{"t":"Bonjour Tanguy !","m":"sick","s":3.85},{"t":"Excuse-moi, j'ai un peu de mal à parler, j'ai été malade.","m":"sick","s":4.93},{"t":"Et tu sais d'où ça vient ?","m":"sick","s":8.08},{"t":"D'après mes lutins, c'est toi le patient zéro.","m":"stern","s":9.26},{"t":"Hé oui, tu as contaminé Jade, puis ton papa, puis ta maman, et moi je l'ai attrapé en croisant Jade.","m":"stern","s":11.91},{"t":"Bravo, tu as réussi à infecter le pôle Nord à toi tout seul !","m":"happy","s":17.77},{"t":"Ça m'apprendra à vouloir me la jouer moderne, en prenant des nouvelles de ta famille en personne : la prochaine fois, je ferai comme au bon vieux temps, et j'enverrai mes lutins à ma place.","m":"happy","s":21.3},{"t":"Bon cela dit, tu as une super copine et ça fait vraiment plaisir de la rencontrer, même avec la fièvre, alors je te conseille sérieusement de la garder précieusement.","m":"happy","s":30.86},{"t":"Bon, parlons sérieusement.","m":"stern","s":39.9},{"t":"Car ce que je viens de te dire n'est rien à côté de quelque chose de beaucoup plus important : ta liste de Noël.","m":"stern","s":41.49},{"t":"Ou plutôt, ton absence de liste.","m":"stern","s":47.42},{"t":"Chaque année, c'est la même chose : je reçois des millions de lettres, et la tienne est TOUJOURS vide ! TOUJOURS !","m":"stern","s":49.64},{"t":"Résultat, tes proches ne peuvent pas me transmettre tes idées, et c'est le bazar dans toute ma tournée.","m":"stern","s":56.22},{"t":"Cette année, Jade a quand même réussi à tirer quelque chose de toi : un seul souhait, un genou droit.","m":"happy","s":62.33},{"t":"Alors là, Tanguy, je suis désolé, mais mes lutins fabriquent des jouets, pas des pièces détachées pour humains !","m":"stern","s":67.83},{"t":"Mais je sais que ce genou te pèse.","m":"warm","s":73.32},{"t":"Je te suis sur Strava, en anonyme, évidemment, et je vois que tu cours beaucoup.","m":"warm","s":75.23},{"t":"Tu te débrouilles bien, petit, mais tu n'es pas encore assez fort, tu n'es pas aussi rapide que mes rennes de Noël.","m":"happy","s":79.49},{"t":"Ho ho ho !","m":"laugh","s":85.27},{"t":"Continue de t'entraîner, et bientôt je te mets à la place de Fringant, mon renne le plus rapide !","m":"happy","s":86.49},{"t":"Bon, trêve de plaisanterie.","m":"warm","s":91.41},{"t":"Pour cette année, tu trouveras de l'argent dans cette carte, pour que tu te fasses plaisir avec ce que tu veux, quand tu auras enfin une idée.","m":"warm","s":92.91},{"t":"Et j'y ai aussi ajouté un peu de poudre de Noël pour ton genou, avec beaucoup d'amour et beaucoup d'espoir.","m":"warm","s":99.63},{"t":"Fais-moi confiance, mon petit, moi j'y crois fort comme la banquise du pôle Nord !","m":"happy","s":105.56},{"t":"Bon, la Mère Noël m'appelle, je dois vite te laisser.","m":"happy","s":109.76},{"t":"Mais avant de partir, je te mets en garde : l'année prochaine, tu fais une vraie liste, d'accord ?","m":"stern","s":112.52},{"t":"Je compte sur toi, petit.","m":"warm","s":117.51},{"t":"Joyeux Noël, Tanguy.","m":"warm","s":118.93},{"t":"Ho ho ho !","m":"laugh","s":120.28}],"env":"069584108972004876667775300093121091100111100191142191000000000993998631000000997747663387689731000099100352378851004788761776776741865799776427861775766653540000193361111460343775300000597149588695077541001002301269554614940236347465200008966873100014961257297578886376553531027945554851466520595194666775211113998876300758676512651586733686256548542520001899735685200159647856101457614720669830276666875474025712650123545800076003701333343025595148767866366965576873596688597544861156218766577685984472661486877525831045455200004933971354179551064772185851056446357657950465310288487497587896992285568623653000000000697321035874599853113976610012167304921799861195034168325698665228942752766556326612874011119954648316731385443101112898558275268124410033568734876466662765276104349501452263100000089841000029799730235662253100000994023157584697771683489768885387987620282381955517523842585258323872152286363262127420000069767861005458676543322000099369338777510004898961101234116735200010000042331486798511103456797622465412100748476113742777765665678775885655042011199773003554207920013563565579846610000256326867421000000199864321100000049953541787676107921387514843950079556126710671271783364986401110880126432975245544761046227951647774100000044076776641694644571265665759562026510657418522941674296137641000058840033200156420000089952696765544531000029976786337866998516585014538962765764125987966831854166467448974369865300049627512973393384245166877765520000499467300143057115478785174068653131002895275126314200267476530038888997786565469757640011119936536611613401844577115773000067263754688459654167104652000497147950275255138577114104765310111128982066245103327711673119588459566975766455590007981019810069755567620000986124784944761397786510495496514686742957656514763294114876496431169764775778202683751346343000006973100026863961673651265100006940321767866421146137448638766455655740340039631010006516815376177101684247353821002214612775962000003852586574009761166776885963100029833655671035634621776513658301474794976776652163258849878730111178872342862157865677775310694228921383840016543110000059797247514975105624811363100199862421386100585205857732694214842641986565432100000597521001786866987668721965552347659635620795830033100049873755185101677530564716767734547853424100079766138722656551103730568864469954530003297178542000002492368313211965146013510000173883468877664218764873100012298110776102976554557541000","hop":0.05};
+
+  var img = new Image();
+  var jaw = document.createElement("canvas"); jaw.width = 620; jaw.height = 400;
+  var jctx = jaw.getContext("2d");
+  var skin = "rgb(214,160,140)";
+  var ready = false;
+
+  img.onload = function(){
+    try {
+      var s = document.createElement("canvas"); s.width = 10; s.height = 10;
+      var sc = s.getContext("2d");
+      sc.drawImage(img, 0, 0);
+      var a = sc.getImageData(0,0,1,1);
+      var p = document.createElement("canvas"); p.width = 1402; p.height = 1122;
+      var pc = p.getContext("2d"); pc.drawImage(img,0,0);
+      var r = 0, g = 0, b = 0, n = 0;
+      [[628,331],[783,329]].forEach(function(c){
+        var d = pc.getImageData(c[0]-3, c[1]-3, 6, 6).data;
+        for (var i = 0; i < d.length; i += 4){ r += d[i]; g += d[i+1]; b += d[i+2]; n++; }
+      });
+      skin = "rgb(" + Math.round(r/n) + "," + Math.round(g/n) + "," + Math.round(b/n) + ")";
+    } catch(e){}
+    ready = true;
+    frame(0, 0, 0, 0);
+  };
+  img.onerror = function(){ sub.textContent = "La photo n'a pas pu se charger. Recharge la page."; $("sub-wrap").classList.remove("off"); };
+  img.src = "santa.jpg";
+
+  /* ---------- Dessin d'une image ---------- */
+  function mouthOpen(cx, d){
+    var top = MY + 1, cy = top + d * .46, rx = 28 + d * .7, ry = Math.max(1, d * .62);
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(rx, ry);
+    var g = ctx.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0, "#1e0507"); g.addColorStop(.6, "#33100f"); g.addColorStop(.9, "rgba(58,17,20,.6)"); g.addColorStop(1, "rgba(58,17,20,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,1,0,6.2832); ctx.fill();
+    ctx.restore();
+    if (d > 9){
+      ctx.save(); ctx.globalAlpha = Math.min(.9, (d - 9) / 8);
+      ctx.fillStyle = "#efe6d8";
+      ctx.beginPath(); ctx.ellipse(cx, top + 3, rx * .62, 3.2, 0, 0, 6.2832); ctx.fill();
+      ctx.restore();
+    }
+    if (d > 13){
+      ctx.save(); ctx.globalAlpha = Math.min(.85, (d - 13) / 8);
+      ctx.fillStyle = "#9a4a4a";
+      ctx.beginPath(); ctx.ellipse(cx, top + d * .78, rx * .5, Math.max(1, d * .17), 0, 0, 6.2832); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function frame(level, blink, shake, tilt){
+    if (!ready) return;
+    var d = level * 34;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,W,H);
+    ctx.save();
+    ctx.translate(W/2, H*.78);
+    ctx.rotate(tilt * Math.PI / 180);
+    ctx.scale(1.02, 1.02);
+    ctx.translate(-W/2, -H*.78 + shake + level * 2);
+    ctx.translate(-SX, 0);
+    ctx.drawImage(img, 0, 0);
+    if (d > .6){
+      jctx.clearRect(0,0,620,400);
+      jctx.globalCompositeOperation = "source-over";
+      jctx.drawImage(img, 400, MY, 620, 247, 0, 0, 620, 247 + d);
+      jctx.drawImage(img, 400, MY + 247, 620, 140, 0, 247 + d, 620, 140 - d);
+      jctx.globalCompositeOperation = "destination-in";
+      var m = jctx.createLinearGradient(0,0,620,0);
+      m.addColorStop(0,"rgba(0,0,0,0)"); m.addColorStop(.2,"rgba(0,0,0,1)");
+      m.addColorStop(.8,"rgba(0,0,0,1)"); m.addColorStop(1,"rgba(0,0,0,0)");
+      jctx.fillStyle = m; jctx.fillRect(0,0,620,400);
+      ctx.drawImage(jaw, 400, MY);
+      mouthOpen(MX, d);
+    }
+    if (blink > .02){
+      EYES.forEach(function(e){
+        ctx.save();
+        ctx.translate(e[0], e[1] + 1); ctx.scale(29, 3 + 10 * blink);
+        var g = ctx.createRadialGradient(0,0,0,0,0,1);
+        g.addColorStop(0, skin); g.addColorStop(.55, skin); g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,1,0,6.2832); ctx.fill();
+        ctx.restore();
+        if (blink > .7){
+          ctx.save(); ctx.globalAlpha = .45; ctx.strokeStyle = "#3b2418"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(e[0] - 20, e[1] + 4); ctx.quadraticCurveTo(e[0], e[1] + 9, e[0] + 20, e[1] + 4); ctx.stroke();
+          ctx.restore();
+        }
+      });
+    }
+    ctx.restore();
+  }
+
+  /* ---------- Lecture ---------- */
+  var audio = new Audio("voix2.mp3");
+  audio.preload = "auto";
+  var cur = -1, level = 0, nextBlink = 1.2, blinkStart = -1, tilt = 0, started = false, dragging = false;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var seek = $("seek"), pp = $("pp"), back = $("back"), fwd = $("fwd");
+  var tcur = $("tcur"), ttot = $("ttot");
+  var ICONS = {
+    play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+    pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+    replay:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>'
+  };
+  var LABELS = {play:"Lecture", pause:"Pause", replay:"Réécouter"};
+  function fmt(x){ x = Math.max(0, Math.floor(x)); return Math.floor(x / 60) + ":" + ("0" + (x % 60)).slice(-2); }
+  ttot.textContent = fmt(DATA.dur);
+
+  function segAt(t){
+    var i = 0;
+    for (var k = 0; k < DATA.seg.length; k++){ if (DATA.seg[k].s <= t) i = k; else break; }
+    return i;
+  }
+  function setPP(){
+    var st = audio.ended ? "replay" : (audio.paused ? "play" : "pause");
+    pp.innerHTML = ICONS[st]; pp.setAttribute("aria-label", LABELS[st]);
+  }
+
+  function loop(now){
+    var clock = now / 1000, t = audio.currentTime, playing = !audio.paused && !audio.ended;
+    var target = 0, shake = 0;
+    if (started){
+      var i = segAt(t);
+      if (i !== cur){
+        cur = i;
+        sub.textContent = DATA.seg[i].t;
+        sub.classList.toggle("action", i === 0);
+      }
+      if (!dragging) seek.value = Math.round(t / DATA.dur * 1000);
+      seek.style.setProperty("--p", (t / DATA.dur * 100).toFixed(1) + "%");
+      tcur.textContent = fmt(t);
+    }
+    if (playing){
+      var e = DATA.env.charCodeAt(Math.min(DATA.env.length - 1, Math.floor(t / DATA.hop))) - 48;
+      target = Math.pow(e / 9, .85);
+      if (cur === 0 && t > 1.7) shake = Math.sin(clock * 48) * 5;
+    }
+    level += (target - level) * .55;
+    var wantTilt = playing ? Math.sin(clock * 1.7) * .5 + level * .4 : Math.sin(clock * .9) * .25;
+    tilt += (wantTilt - tilt) * .1;
+    if (reduce){ tilt = 0; shake = 0; }
+    var blink = 0;
+    if (blinkStart < 0 && clock > nextBlink){ blinkStart = clock; }
+    if (blinkStart >= 0){
+      var p = (clock - blinkStart) / .16;
+      if (p >= 1){ blinkStart = -1; nextBlink = clock + 2.8 + Math.random() * 2.6; }
+      else blink = 1 - Math.abs(p * 2 - 1);
+    }
+    frame(level, blink, shake, tilt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  audio.addEventListener("play", setPP);
+  audio.addEventListener("pause", setPP);
+  audio.addEventListener("ended", function(){
+    sub.textContent = "Joyeux Noël, Tanguy !"; sub.classList.remove("action");
+    seek.value = 1000; seek.style.setProperty("--p", "100%"); tcur.textContent = fmt(DATA.dur);
+    setPP();
+  });
+  audio.addEventListener("error", function(){
+    sub.textContent = "L'enregistrement n'a pas pu se charger. Recharge la page."; $("sub-wrap").classList.remove("off");
+  });
+
+  function seekTo(x){
+    var was = audio.ended;
+    try { audio.currentTime = Math.max(0, Math.min(DATA.dur - .05, x)); } catch(e){}
+    cur = -1;
+    if (was){ var p = audio.play(); if (p && p.catch) p.catch(function(){}); }
+  }
+  back.addEventListener("click", function(){ seekTo(audio.currentTime - 10); });
+  fwd.addEventListener("click", function(){ seekTo(audio.currentTime + 10); });
+  seek.addEventListener("pointerdown", function(){ dragging = true; });
+  ["pointerup","pointercancel","change","blur"].forEach(function(n){ seek.addEventListener(n, function(){ dragging = false; }); });
+  seek.addEventListener("input", function(){ seekTo(seek.value / 1000 * DATA.dur); });
+  pp.addEventListener("click", function(){
+    if (!started){ play(); return; }
+    var p;
+    if (audio.ended){ cur = -1; try { audio.currentTime = 0; } catch(e){} p = audio.play(); }
+    else if (audio.paused){ p = audio.play(); }
+    else { audio.pause(); }
+    if (p && p.catch) p.catch(function(){});
+  });
+
+  function play(){
+    intro.classList.add("hidden");
+    started = true; cur = -1;
+    try { audio.currentTime = 0; } catch(e){}
+    var p = audio.play();
+    if (p && p.catch){
+      p.catch(function(){
+        started = false;
+        intro.classList.remove("hidden");
+        sub.textContent = "Le son n'a pas démarré. Appuie à nouveau sur le bouton."; $("sub-wrap").classList.remove("off");
+      });
+    }
+  }
+  var ccBtn = $("cc");
+  ccBtn.addEventListener("click", function(){
+    var off = $("sub-wrap").classList.toggle("off");
+    ccBtn.setAttribute("aria-pressed", off ? "false" : "true");
+  });
+  $("start").addEventListener("click", play);
+
+  /* ---------- Neige ---------- */
+  var sn = $("snow"), sx = sn.getContext("2d"), flakes = [], SW = 0, SH = 0;
+  function snowResize(){
+    SW = sn.width = window.innerWidth; SH = sn.height = window.innerHeight;
+    flakes = [];
+    var n = Math.round(SW * SH / 16000);
+    for (var i = 0; i < n; i++) flakes.push({x:Math.random()*SW, y:Math.random()*SH, r:Math.random()*2.2+.7, v:Math.random()*.7+.25, d:Math.random()*6.28});
+  }
+  function snowDraw(){
+    sx.clearRect(0, 0, SW, SH);
+    sx.fillStyle = "rgba(255,255,255,.8)";
+    flakes.forEach(function(f){
+      sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, 6.2832); sx.fill();
+      if (!reduce){
+        f.y += f.v; f.d += .01; f.x += Math.sin(f.d) * .3;
+        if (f.y > SH + 4){ f.y = -4; f.x = Math.random() * SW; }
+      }
+    });
+    if (!reduce) requestAnimationFrame(snowDraw);
+  }
+  window.addEventListener("resize", snowResize);
+  snowResize(); snowDraw();
+
+  window.__demo = function(l, b, s, t){ frame(l, b, s || 0, t || 0); };
+})();
+</script>
+</body>
+</html>
